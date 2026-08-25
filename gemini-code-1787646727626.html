@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Barber POS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(23, 32, 51, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.2);
+      --accent-hover: #059669;
+      --text-main: #f8fafc;
+      --text-muted: #64748b;
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --glass-blur: blur(16px);
+    }
+    [data-theme="light"] {
+      --bg-color: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: rgba(0, 0, 0, 0.06);
+      --accent: #059669;
+      --accent-glow: rgba(5, 150, 105, 0.15);
+      --accent-hover: #047857;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --input-bg: #ffffff;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --glass-blur: blur(12px);
+    }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+   
+    body { background: var(--bg-color); color: var(--text-main); margin: 0; padding: 16px; padding-bottom: 220px; min-height: 100vh; }
+    .hidden { display: none !important; }
+   
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+    }
+    .card-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 800; margin-bottom: 12px; }
+   
+    input, select, button {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .btn {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: white;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .btn:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+   
+    .btn-secondary { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--card-border); font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: var(--card-border); }
+   
+    .btn-action { width: auto; padding: 8px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; margin-bottom: 0; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: var(--danger); color: white; }
+    .btn-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+   
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .user-info h3 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent); }
+   
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--input-bg); padding: 5px; border-radius: 16px; border: 1px solid var(--card-border); }
+    .nav-tab { flex: 1; padding: 12px; border-radius: 12px; text-align: center; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--text-muted); border: none; margin-bottom: 0; }
+    .nav-tab.active { background: var(--card-bg); color: var(--text-main); box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid var(--card-border); }
+   
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
+    .sub-tab { background: transparent; border: none; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; padding: 8px 16px; border-radius: 8px; cursor: pointer; width: auto; margin-bottom: 0; }
+    .sub-tab.active { background: var(--accent-glow); color: var(--accent); }
+   
+    .services-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .service-card-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .service-card-option:hover { border-color: var(--accent); }
+    .service-card-option.selected { border-color: var(--accent); background: var(--accent-glow); }
+   
+    .custom-checkbox {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-muted);
+      display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 0.8rem;
+    }
+    .service-card-option.selected .custom-checkbox { background: var(--accent); border-color: var(--accent); color: white; }
+   
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-2-sm { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+   
+    .stat-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; text-align: center; }
+    .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+   
+    .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+    .payment-card {
+      background: var(--input-bg); border: 1px solid var(--card-border); padding: 14px;
+      border-radius: 12px; text-align: center; font-weight: 700; cursor: pointer; color: var(--text-muted);
+    }
+    .payment-card.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 4px 12px var(--accent-glow); }
+   
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px; background: var(--input-bg); padding: 8px 12px;
+      border-radius: 12px; border: 1px solid var(--card-border);
+    }
+    .filter-bar select { margin-bottom: 0; padding: 8px 12px; font-size: 0.85rem; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+    .table th { text-align: left; padding: 10px; color: var(--text-muted); border-bottom: 1px solid var(--card-border); font-size: 0.75rem; text-transform: uppercase; }
+    .table td { padding: 12px 10px; border-bottom: 1px solid var(--card-border); font-weight: 600; }
+   
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+      border-top: 1px solid var(--card-border); padding: 16px 20px; z-index: 100;
+      box-shadow: 0 -10px 25px rgba(0,0,0,0.3);
+    }
+   
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: white; padding: 12px 24px;
+      border-radius: 30px; font-weight: 700; z-index: 1000;
+      box-shadow: 0 8px 20px var(--accent-glow); display: none;
+    }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.8s infinite linear; margin-right: 8px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    @media (min-width: 1024px) {
+      body { padding: 24px; padding-bottom: 24px; max-width: 1600px; margin: 0 auto; }
+      .pos-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+      .services-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .bottom-bar {
+        position: relative; border-top: none; padding: 0; background: transparent;
+        box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .nav-tabs { flex-direction: column; background: transparent; padding: 0; border: none; }
+      .nav-tab { text-align: left; padding: 14px 20px; border-radius: 14px; margin-bottom: 6px; }
+      .app-container { display: grid; grid-template-columns: 240px 1fr; gap: 24px; }
+      .desktop-cart { position: sticky; top: 24px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Action Saved Successfully</div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-view" class="card" style="max-width: 400px; margin: 60px auto; padding: 30px;">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <div style="font-size: 2.5rem; margin-bottom: 8px;">💈</div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 800;">Barber POS</h2>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">Sign in to access terminal</span>
+    </div>
+    <input type="text" id="login-user" placeholder="Username">
+    <input type="password" id="login-pass" placeholder="Password">
+    <button id="login-btn" class="btn" style="margin-top: 10px;" onclick="handleLogin()">
+      <span id="login-spinner" class="spinner hidden"></span>
+      <span id="login-text">Sign In</span>
+    </button>
+  </div>
+
+  <!-- MAIN TERMINAL SCREEN -->
+  <div id="app-view" class="hidden">
+    <div class="header">
+      <div class="user-info">
+        <h3 id="user-display">--</h3>
+        <span id="role-badge" class="badge">--</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-secondary" style="width: auto; padding: 8px 14px;" onclick="toggleTheme()">☀️/🌙</button>
+        <button class="btn-secondary" style="width: auto; padding: 8px 14px;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="app-container">
+      <div>
+        <div class="card" style="padding: 12px 16px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="card-title" style="margin:0;">LOCATION:</span>
+            <select id="global-branch" style="margin:0;" onchange="onBranchChange()">
+              <option value="">Loading Branches...</option>
+            </select>
+          </div>
+        </div>
+        <div id="admin-tabs" class="nav-tabs hidden">
+          <button class="nav-tab active" onclick="switchAdminTab('billing', this)">💳 POS Billing</button>
+          <button class="nav-tab" onclick="switchAdminTab('reports', this)">📊 Analytics</button>
+          <button class="nav-tab" onclick="switchAdminTab('manage', this)">⚙️ Shop Control</button>
+        </div>
+      </div>
+
+      <div>
+        <!-- TAB 1: POS BILLING -->
+        <div id="view-billing">
+          <div class="pos-layout">
+            <div>
+              <div class="card">
+                <div class="card-title">1. Barber Selection</div>
+                <select id="barber-select" style="margin-bottom:0;"><option value="">Loading Staff...</option></select>
+              </div>
+              <div class="card">
+                <div class="card-title">2. Select Services (Tick to Add)</div>
+                <div id="services-list" class="services-grid">Loading Menu...</div>
+              </div>
+            </div>
+
+            <div class="desktop-cart">
+              <div class="card">
+                <div class="card-title">3. Customer Details (Optional)</div>
+                <input type="text" id="custName" placeholder="Customer Name">
+                <input type="tel" id="custPhone" placeholder="Mobile Number" style="margin-bottom:0;">
+              </div>
+              <div class="card">
+                <div class="card-title">4. Payment Mode</div>
+                <div class="payment-grid">
+                  <div class="payment-card active" onclick="setPayment('Cash', this)">Cash</div>
+                  <div class="payment-card" onclick="setPayment('UPI / Card', this)">UPI / Card</div>
+                </div>
+              </div>
+              <div class="bottom-bar">
+                <div class="card" style="margin-bottom: 0;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <span style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Total Payable</span>
+                    <span style="font-weight: 800; color: var(--accent); font-size: 1.8rem;">₹<span id="total-val">0</span></span>
+                  </div>
+                  <button id="submit-btn" class="btn" onclick="submitBill()">Complete Transaction</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ANALYTICS -->
+        <div id="view-reports" class="hidden">
+          <div class="card">
+            <div class="card-title">Filter Date Range</div>
+            <div class="grid-2-sm">
+              <div>
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">FROM DATE</label>
+                <input type="date" id="report-from-date" style="margin-bottom: 0;" onchange="loadAnalytics()">
+              </div>
+              <div>
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">TO DATE</label>
+                <input type="date" id="report-to-date" style="margin-bottom: 0;" onchange="loadAnalytics()">
+              </div>
+            </div>
+          </div>
+          <div class="grid-2-sm" style="margin-bottom: 16px;">
+            <div class="stat-card">
+              <div class="card-title">PERIOD REVENUE</div>
+              <div class="stat-val">₹<span id="stat-revenue">0</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="card-title">TOTAL BILLS</div>
+              <div class="stat-val" id="stat-txns">0</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Barber Performance</div>
+              <table class="table"><tbody id="barber-stats"></tbody></table>
+            </div>
+            <div class="card">
+              <div class="card-title">Popular Services</div>
+              <table class="table"><tbody id="service-stats"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Payment Breakdown</div>
+            <table class="table"><tbody id="payment-stats"></tbody></table>
+          </div>
+        </div>
+
+        <!-- TAB 3: SHOP CONTROL -->
+        <div id="view-manage" class="hidden">
+          <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchShopSubTab('sub-branches', this)">🏢 Branches</button>
+            <button class="sub-tab" onclick="switchShopSubTab('sub-services', this)">✂️ Services</button>
+            <button class="sub-tab" onclick="switchShopSubTab('sub-barbers', this)">💈 Barbers</button>
+          </div>
+          
+          <div id="sub-branches">
+            <div class="pos-layout">
+              <div class="card">
+                <div class="card-title">Onboard Branch & Set Login</div>
+                <input type="text" id="new-branch-name" placeholder="Branch Name (e.g. Uptown)">
+                <input type="text" id="new-branch-user" placeholder="Branch Login Username">
+                <input type="password" id="new-branch-pass" placeholder="Branch Login Password">
+                <button class="btn" onclick="onboardNewBranch()">Create Branch & Sheet</button>
+              </div>
+              <div class="card">
+                <div class="card-title">Active / Inactive Branch Toggles</div>
+                <div id="manage-branches-list">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-services" class="hidden">
+            <div class="pos-layout">
+              <div class="card">
+                <div class="card-title">Add / Revise Service Price</div>
+                <input type="text" id="srv-name" placeholder="Service Name (e.g. Beard Trim)">
+                <input type="number" id="srv-price" placeholder="Price (₹)">
+                <button class="btn" onclick="saveServicePrice()">Save Service</button>
+              </div>
+              <div class="card">
+                <div class="card-title">Configured Services List</div>
+                <div class="filter-bar">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">FILTER BY LOCATION:</span>
+                  <select id="service-location-filter" onchange="renderManageServicesList()" style="width: auto;">
+                    <option value="All">All Locations</option>
+                  </select>
+                </div>
+                <div id="manage-services-list">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sub-barbers" class="hidden">
+            <div class="pos-layout">
+              <div class="card">
+                <div class="card-title">Onboard Barber Employee</div>
+                <input type="text" id="new-barber-name" placeholder="Barber Full Name">
+                <button class="btn" onclick="onboardBarber()">Add Barber</button>
+              </div>
+              <div class="card">
+                <div class="card-title">Active / Inactive Barber Toggles</div>
+                <div id="manage-barbers-list">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Updated Web App Deployment Endpoint
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuiPji51-eMRyjXqj05-5TIr5M7R-nSkPKquARV8yYArC9jiTbf-wniRA4kHsooH83iQ/exec";
+
+    let currentUser = null;
+    let selectedServicesMap = {};
+    let currentPaymentMode = 'Cash';
+    let cachedServicesData = [];
+    let cachedBranchesData = [];
+
+    // Helper function to handle async API calls to Apps Script
+    async function apiCall(action, payload = {}, method = 'GET') {
+      try {
+        if (method === 'GET') {
+          const params = new URLSearchParams({ action, ...payload });
+          const response = await fetch(`${SCRIPT_URL}?${params.toString()}`);
+          return await response.json();
+        } else {
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action, ...payload }),
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+          });
+          return await response.json();
+        }
+      } catch (err) {
+        console.error("API Call Error:", err);
+        return { success: false, message: "Network error or invalid response" };
+      }
+    }
+
+    window.onload = function() {
+      const savedTheme = localStorage.getItem('pos_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const savedSession = localStorage.getItem('pos_session');
+      if (savedSession) {
+        currentUser = JSON.parse(savedSession);
+        restoreSession();
+      }
+    };
+
+    function toggleTheme() {
+      let cur = document.documentElement.getAttribute('data-theme');
+      let target = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('pos_theme', target);
+    }
+
+    async function handleLogin() {
+      let u = document.getElementById('login-user').value;
+      let p = document.getElementById('login-pass').value;
+      if (!u || !p) return alert('Enter credentials');
+      setLoginLoading(true);
+
+      const res = await apiCall('loginUser', { username: u, password: p }, 'POST');
+      setLoginLoading(false);
+      if (res.success) {
+        currentUser = res;
+        localStorage.setItem('pos_session', JSON.stringify(res));
+        restoreSession();
+      } else {
+        alert(res.message);
+      }
+    }
+
+    function setLoginLoading(isLoading) {
+      const btn = document.getElementById('login-btn');
+      const spinner = document.getElementById('login-spinner');
+      const text = document.getElementById('login-text');
+      if (isLoading) {
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        text.innerText = 'Signing in...';
+      } else {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        text.innerText = 'Sign In';
+      }
+    }
+
+    function restoreSession() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('user-display').innerText = currentUser.username;
+      document.getElementById('role-badge').innerText = currentUser.role;
+      document.getElementById('view-billing').classList.remove('hidden');
+      document.getElementById('view-reports').classList.add('hidden');
+      document.getElementById('view-manage').classList.add('hidden');
+      
+      loadBranches(() => {
+        if (currentUser.assignedBranch && currentUser.assignedBranch !== 'All') {
+          document.getElementById('global-branch').value = currentUser.assignedBranch;
+          document.getElementById('global-branch').disabled = true;
+        }
+        loadPOSData();
+      });
+
+      if (currentUser.role === 'Admin') {
+        document.getElementById('admin-tabs').classList.remove('hidden');
+        let today = new Date().toISOString().split('T')[0];
+        document.getElementById('report-from-date').value = today;
+        document.getElementById('report-to-date').value = today;
+      } else {
+        document.getElementById('admin-tabs').classList.add('hidden');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('pos_session');
+      currentUser = null;
+      selectedServicesMap = {};
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+      document.getElementById('global-branch').disabled = false;
+      document.getElementById('admin-tabs').classList.add('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    async function loadBranches(callback) {
+      const branches = await apiCall('getBranchesList');
+      cachedBranchesData = branches;
+      let bSelect = document.getElementById('global-branch');
+      let sFilter = document.getElementById('service-location-filter');
+     
+      bSelect.innerHTML = '';
+      if (sFilter) sFilter.innerHTML = '<option value="All">All Locations</option>';
+     
+      branches.forEach(b => {
+        if (b.status === 'Active') {
+          bSelect.innerHTML += `<option value="${b.name}">${b.name}</option>`;
+          if (sFilter) sFilter.innerHTML += `<option value="${b.name}">${b.name}</option>`;
+        }
+      });
+      if (currentUser && currentUser.role === 'Admin') {
+        bSelect.innerHTML += `<option value="All">All Branches</option>`;
+      }
+      if (callback) callback();
+    }
+
+    async function onboardNewBranch() {
+      let bName = document.getElementById('new-branch-name').value;
+      let bUser = document.getElementById('new-branch-user').value;
+      let bPass = document.getElementById('new-branch-pass').value;
+      if (!bName || !bUser || !bPass) return alert('Fill all branch fields');
+
+      const res = await apiCall('onboardBranch', { branchName: bName, branchUsername: bUser, branchPassword: bPass }, 'POST');
+      showToast(res.message);
+      if (res.success) {
+        document.getElementById('new-branch-name').value = '';
+        document.getElementById('new-branch-user').value = '';
+        document.getElementById('new-branch-pass').value = '';
+        loadBranches(() => { loadPOSData(); renderBranchesStatusList(); });
+      }
+    }
+
+    function renderBranchesStatusList() {
+      let div = document.getElementById('manage-branches-list');
+      div.innerHTML = '';
+      cachedBranchesData.forEach(b => {
+        div.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); padding:12px 16px; border-radius:12px; margin-bottom:8px; border:1px solid var(--card-border);">
+            <div><b>${b.name}</b> <span class="badge" style="margin-left:6px; background:${b.status === 'Active' ? 'var(--accent-glow)' : 'rgba(239,68,68,0.15)'}; color:${b.status === 'Active' ? 'var(--accent)' : 'var(--danger)'}; border-color:${b.status === 'Active' ? 'var(--accent)' : 'var(--danger)'}">${b.status}</span></div>
+            <button class="${b.status === 'Active' ? 'btn-action btn-warning' : 'btn-action btn'}" onclick="toggleBranchActive('${b.name}', '${b.status}')">
+              Set ${b.status === 'Active' ? 'Inactive' : 'Active'}
+            </button>
+          </div>`;
+      });
+    }
+
+    async function toggleBranchActive(name, status) {
+      const res = await apiCall('toggleBranchStatus', { branchName: name, currentStatus: status }, 'POST');
+      showToast(res.message);
+      loadBranches(() => renderBranchesStatusList());
+    }
+
+    function onBranchChange() {
+      loadPOSData();
+      if (currentUser && currentUser.role === 'Admin') {
+        loadAnalytics();
+        renderBarbersStatusList();
+        renderManageServicesList();
+      }
+    }
+
+    function switchAdminTab(tabName, el) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('view-billing').classList.add('hidden');
+      document.getElementById('view-reports').classList.add('hidden');
+      document.getElementById('view-manage').classList.add('hidden');
+      if (tabName === 'billing') document.getElementById('view-billing').classList.remove('hidden');
+      if (tabName === 'reports') { document.getElementById('view-reports').classList.remove('hidden'); loadAnalytics(); }
+      if (tabName === 'manage') {
+        document.getElementById('view-manage').classList.remove('hidden');
+        renderManageServicesList();
+        renderBranchesStatusList();
+        renderBarbersStatusList();
+      }
+    }
+
+    function switchShopSubTab(subId, el) {
+      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('sub-branches').classList.add('hidden');
+      document.getElementById('sub-services').classList.add('hidden');
+      document.getElementById('sub-barbers').classList.add('hidden');
+      document.getElementById(subId).classList.remove('hidden');
+    }
+
+    async function loadPOSData() {
+      let branch = document.getElementById('global-branch').value;
+      if (!branch) return;
+
+      const data = await apiCall('getInitialData', { selectedBranch: branch });
+      cachedServicesData = data.services;
+      let bSelect = document.getElementById('barber-select');
+      bSelect.innerHTML = '<option value="">-- Choose Barber --</option>';
+     
+      data.barbers.forEach(b => {
+        if (b.status === 'Active' || !b.status) {
+          bSelect.innerHTML += `<option value="${b.name}">${b.name}</option>`;
+        }
+      });
+     
+      let sDiv = document.getElementById('services-list');
+      sDiv.innerHTML = '';
+      selectedServicesMap = {};
+      document.getElementById('total-val').innerText = '0';
+     
+      if (data.services.length === 0) {
+        sDiv.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:12px; grid-column: 1 / -1;">No services available for this location.</div>';
+        return;
+      }
+      data.services.forEach((s) => {
+        sDiv.innerHTML += `
+          <div class="service-card-option" onclick="toggleServiceCard(this, '${s.name}', ${s.price})">
+            <div style="display:flex; align-items:center;">
+              <div class="custom-checkbox">✓</div>
+              <div>
+                <div style="font-weight:700;">${s.name}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${s.branch}</div>
+              </div>
+            </div>
+            <span style="font-weight:800; color:var(--accent);">₹${s.price}</span>
+          </div>`;
+      });
+     
+      if (currentUser && currentUser.role === 'Admin') {
+        renderManageServicesList();
+      }
+    }
+
+    function toggleServiceCard(el, name, price) {
+      if (el.classList.contains('selected')) {
+        el.classList.remove('selected');
+        delete selectedServicesMap[name];
+      } else {
+        el.classList.add('selected');
+        selectedServicesMap[name] = price;
+      }
+      let total = Object.values(selectedServicesMap).reduce((a, b) => a + b, 0);
+      document.getElementById('total-val').innerText = total;
+    }
+
+    function setPayment(mode, el) {
+      document.querySelectorAll('.payment-card').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      currentPaymentMode = mode;
+    }
+
+    async function submitBill() {
+      let barber = document.getElementById('barber-select').value;
+      let services = Object.keys(selectedServicesMap);
+      let branch = document.getElementById('global-branch').value;
+      if (!barber || services.length === 0) return alert('Select barber & at least 1 service');
+      
+      let payload = {
+        barberName: barber,
+        customerName: document.getElementById('custName').value,
+        customerPhone: document.getElementById('custPhone').value,
+        servicesList: services,
+        totalAmount: parseFloat(document.getElementById('total-val').innerText),
+        paymentMode: currentPaymentMode,
+        branch: branch
+      };
+      
+      document.getElementById('submit-btn').disabled = true;
+
+      const res = await apiCall('processBill', { billData: payload }, 'POST');
+      if (res.success) {
+        showToast('Bill Saved: ' + res.invoiceNo);
+        selectedServicesMap = {};
+        document.getElementById('total-val').innerText = '0';
+        document.getElementById('custName').value = '';
+        document.getElementById('custPhone').value = '';
+        loadPOSData();
+      }
+      document.getElementById('submit-btn').disabled = false;
+    }
+
+    async function saveServicePrice() {
+      let s = document.getElementById('srv-name').value;
+      let p = document.getElementById('srv-price').value;
+      let branch = document.getElementById('global-branch').value;
+      if (!s || !p) return alert('Enter service name and price');
+
+      const res = await apiCall('saveOrUpdateService', { serviceName: s, price: Number(p), branch: branch }, 'POST');
+      showToast(res.message);
+      document.getElementById('srv-name').value = '';
+      document.getElementById('srv-price').value = '';
+      loadPOSData();
+    }
+
+    function renderManageServicesList() {
+      let div = document.getElementById('manage-services-list');
+      if (!div) return;
+      let locationFilter = document.getElementById('service-location-filter') ? document.getElementById('service-location-filter').value : 'All';
+      div.innerHTML = '';
+      let filteredServices = cachedServicesData.filter(s => {
+        return locationFilter === 'All' || s.branch === locationFilter;
+      });
+      if (filteredServices.length === 0) {
+        div.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding:10px; text-align:center;">No services configured for this location.</div>';
+        return;
+      }
+      filteredServices.forEach(s => {
+        div.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); padding:12px 16px; border-radius:12px; margin-bottom:8px; border:1px solid var(--card-border);">
+            <div><b>${s.name}</b> - ₹${s.price} <small style="color:var(--text-muted)">(${s.branch})</small></div>
+            <div>
+              <button class="btn-action btn-secondary" onclick="populateServiceForm('${s.name}', ${s.price})">Edit</button>
+              <button class="btn-action btn-danger" onclick="removeService('${s.name}')">Delete</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    function populateServiceForm(name, price) {
+      document.getElementById('srv-name').value = name;
+      document.getElementById('srv-price').value = price;
+    }
+
+    async function removeService(name) {
+      if (!confirm(`Delete ${name}?`)) return;
+      let branch = document.getElementById('global-branch').value;
+      
+      const res = await apiCall('deleteService', { serviceName: name, branch: branch }, 'POST');
+      showToast(res.message);
+      loadPOSData();
+    }
+
+    async function onboardBarber() {
+      let name = document.getElementById('new-barber-name').value;
+      let branch = document.getElementById('global-branch').value;
+      if (!name) return alert('Enter Barber Name');
+
+      const res = await apiCall('addBarber', { barberName: name, branch: branch }, 'POST');
+      showToast(res.message);
+      document.getElementById('new-barber-name').value = '';
+      loadPOSData();
+      renderBarbersStatusList();
+    }
+
+    async function renderBarbersStatusList() {
+      let branch = document.getElementById('global-branch').value;
+      const barbers = await apiCall('getAllBarbers', { selectedBranch: branch });
+      let div = document.getElementById('manage-barbers-list');
+      if (!div) return;
+      div.innerHTML = '';
+      barbers.forEach(b => {
+        div.innerHTML += `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--input-bg); padding:12px 16px; border-radius:12px; margin-bottom:8px; border:1px solid var(--card-border);">
+            <div><b>${b.name}</b> <span class="badge" style="margin-left:6px; background:${b.status === 'Active' ? 'var(--accent-glow)' : 'rgba(239,68,68,0.15)'}; color:${b.status === 'Active' ? 'var(--accent)' : 'var(--danger)'}; border-color:${b.status === 'Active' ? 'var(--accent)' : 'var(--danger)'}">${b.status}</span> <small style="color:var(--text-muted)">(${b.branch})</small></div>
+            <button class="${b.status === 'Active' ? 'btn-action btn-warning' : 'btn-action btn'}" onclick="toggleBarberActive('${b.name}', '${b.branch}', '${b.status}')">
+              Set ${b.status === 'Active' ? 'Inactive' : 'Active'}
+            </button>
+          </div>`;
+      });
+    }
+
+    async function toggleBarberActive(name, branch, status) {
+      const res = await apiCall('toggleBarberStatus', { barberName: name, branch: branch, currentStatus: status }, 'POST');
+      showToast(res.message);
+      loadPOSData();
+      renderBarbersStatusList();
+    }
+
+    async function loadAnalytics() {
+      let fromD = document.getElementById('report-from-date').value;
+      let toD = document.getElementById('report-to-date').value;
+      let branch = document.getElementById('global-branch').value;
+
+      const data = await apiCall('getAdminDashboardData', { fromDateStr: fromD, toDateStr: toD, selectedBranch: branch });
+      document.getElementById('stat-revenue').innerText = data.totalRevenue;
+      document.getElementById('stat-txns').innerText = data.totalTxns;
+      
+      let bTable = document.getElementById('barber-stats');
+      bTable.innerHTML = '';
+      for (let [b, count] of Object.entries(data.barberCounts)) {
+        bTable.innerHTML += `<tr><td>${b}</td><td style="text-align:right;"><b>${count} Clients</b></td></tr>`;
+      }
+      
+      let sTable = document.getElementById('service-stats');
+      sTable.innerHTML = '';
+      for (let [s, count] of Object.entries(data.serviceCounts)) {
+        sTable.innerHTML += `<tr><td>${s}</td><td style="text-align:right;"><b>${count} Done</b></td></tr>`;
+      }
+      
+      let pTable = document.getElementById('payment-stats');
+      pTable.innerHTML = '';
+      for (let [p, amt] of Object.entries(data.paymentModes)) {
+        pTable.innerHTML += `<tr><td>${p}</td><td style="text-align:right;"><b>₹${amt}</b></td></tr>`;
+      }
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2500);
+    }
+  </script>
+</body>
+</html>
